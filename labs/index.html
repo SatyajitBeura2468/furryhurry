@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Labs — Michi-Neko</title>
+  <meta name="description" content="Twenty-two interactive studies of Michi-Neko's landscapes, buildings, characters and props: research, variants and learn-by-building steps.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@400;500;600&family=Shippori+Mincho:wght@500;700&display=swap">
+  <link rel="stylesheet" href="shared/lab.css">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <main class="page">
+    <header class="mast">
+      <p class="kicker">Michi-Neko · Labs · <span class="jp">研究所</span></p>
+      <h1>Take the valley <em>apart</em></h1>
+      <p class="lede">Take Michi’s landscapes, buildings, characters and props apart, rebuild them one technique at a time, and try the variants before a study goes into the game. Research notebooks accompany each lab. The <a href="../catalog/">Asset Library</a> maps the full game inventory to individual studies, original objects, review sheets and the gaps still waiting for a lab.</p>
+      <p class="progress" id="progress"></p>
+      <p class="review-note"><a href="../catalog/">Browse the searchable Asset Library ↗</a> · originals, lab studies, production notes, cadJS editing &amp; AI</p>
+    </header>
+
+    <section class="how" aria-label="How a lab works">
+      <h2 class="eyebrow">How a lab works</h2>
+      <ol id="how"></ol>
+    </section>
+
+    <p class="review-note">Construction studies · 10 November 2026 · <a href="REVIEW_2026-11-10.md">Read the review ↗</a></p>
+
+    <section class="featured-labs" aria-label="Open landscape and architecture labs">
+      <article class="featured-lab">
+        <a class="feature-main" href="shrine/">
+          <img src="shrine/poster.png?rev=20261110a" width="1200" height="750" alt="A vermilion torii with its posts joined to the curved lintel, beside a roofed washing basin and a timber shrine in a cedar grove." loading="lazy">
+          <p class="eyebrow">Revisited · Lab 06 · <span class="jp" lang="ja">鳥居と参道</span></p><h2>A gate with <em>its feet on the ground.</em></h2><p>Follow the timber from the stones to the curved lintel. Draw a torii, walk the approach, and stop at a washing basin with a hollow trough and a running bamboo spout.</p>
+        </a>
+        <nav class="feature-links" aria-label="Shrine Lab resources"><a href="shrine/">Open the Shrine Lab ↗</a><a href="shrine/research.md">Read the research ↗</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="garden/">
+          <img src="garden/poster.png?rev=20261110a" width="1200" height="750" alt="A supported bamboo water pipe fills a hollow deer-scarer on an axle, above a carved basin beside a strike stone." loading="lazy">
+          <p class="eyebrow">Revisited · Lab 14 · <span class="jp" lang="ja">鹿威し</span></p><h2>Give the water <em>a way through.</em></h2><p>Trace the trickle from a lashed bamboo feeder into the sōzu. Watch the tube fill, tip, empty and return to its stone; listen for the buried jar and the wind chime under the eave.</p>
+        </a>
+        <nav class="feature-links" aria-label="Garden Lab resources"><a href="garden/">Open the Garden Lab ↗</a><a href="garden/research.md">Read the research ↗</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="pagoda/">
+          <img src="pagoda/poster.png?rev=20261110a" width="1200" height="750" alt="Michi looking across Higashiyama roof rows toward a five-storey pagoda in the warm Kyoto basin light." loading="lazy">
+          <p class="eyebrow">Updated · Lab 08 · <span class="jp" lang="ja">五重塔</span></p><h2>Stand back. <em>Squint.</em></h2><p>A pagoda built from measured proportions: walk from its foot to the far hills while it trades detail tiers, ring its twenty bells, shake it to watch the storeys dance round the heart pillar, raise it from the stones. Sixty-five live specimens, each shelf opening with the tower in our game. New: every storey now has a solid plaster core behind its brackets, so no sky shows through under the eaves.</p>
+        </a>
+        <nav class="feature-links" aria-label="Pagoda Lab resources"><a href="pagoda/">Open the Pagoda Lab ↗</a><a href="pagoda/research.md">Read the research ↗</a><a href="#lab-pagoda">View research block ↓</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="sky/">
+          <img src="sky/poster.png?rev=20261110a" width="1200" height="750" alt="Clouds drifting over Michi and the original Kyoto machiya, with painted mountain ridges and moving shade across the grass." loading="lazy">
+          <p class="eyebrow">Now open · Lab 05 · <span class="jp" lang="ja">空と雲</span></p><h2>A little <em>sky watching.</em></h2><p>24 live studies of atmosphere, painted clouds, volume marching and cloud shadows. Paint an opening in the weather, borrow an afternoon, and keep a postcard of your sky.</p>
+        </a>
+        <nav class="feature-links" aria-label="Sky Lab resources"><a href="sky/">Open the Sky Lab ↗</a><a href="sky/research.md">Read the research ↗</a><a href="#lab-sky">View research block ↓</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="ground/">
+          <img src="ground/poster.png?rev=20261110a" width="1200" height="750" alt="A cutaway Kyoto corner with a machiya frontage, worn grass lane, moss path, water basin and raked stone garden." loading="lazy">
+          <p class="eyebrow">Now open · Lab 01 · <span class="jp" lang="ja">土と道</span></p><h2>Every path begins <em>as a shortcut.</em></h2><p>A Kyoto corner where the cats wear their own paths into moss and meadow, the game’s grass gives way, and rain stands in the ruts. Sweep, rake and throw uchimizu, let a season pass, then pave the trail. Thirty-one live ground techniques.</p>
+        </a>
+        <nav class="feature-links" aria-label="Ground Lab resources"><a href="ground/">Open the Ground Lab ↗</a><a href="ground/research.md">Read the research ↗</a><a href="#lab-ground">View research block ↓</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="water/">
+          <img src="water/poster.png?rev=20261110a" width="1200" height="750" alt="A Kyoto timber bridge with bronze giboshi crossing a flowing river, beside seasonal paddy plots." loading="lazy">
+          <p class="eyebrow">Now open · Lab 02 · <span class="jp" lang="ja">川と田んぼ</span></p><h2>Jump off <em>the bridge.</em></h2><p>Water that knows which way it flows, eight Kyoto bridges from the giboshi kōran to the floating nagare-bashi, paddies through the year, and twenty-eight live variants. Michi wades, swims and shakes dry.</p>
+        </a>
+        <nav class="feature-links" aria-label="River lab resources"><a href="water/">Open the River Lab ↗</a><a href="water/research.md">Read the research ↗</a><a href="#lab-water">View research block ↓</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="ranges/">
+          <img src="ranges/poster.png?rev=20261110a" width="1200" height="750" alt="Painted leaf-mass trees on green foothills below layered Kyoto mountain ridges." loading="lazy">
+          <p class="eyebrow">Now open · Lab 03 · <span class="jp" lang="ja">山並み</span></p><h2>Stack a ridge <em>into distance.</em></h2><p>The Kyoto basin backdrop taken apart: the forest wall in four techniques, the ranges in three, kasumi mist in three styles — and one shared air over all of it.</p>
+        </a>
+        <nav class="feature-links" aria-label="Ranges resources"><a href="ranges/">Open the Ranges Lab ↗</a><a href="ranges/research.md">Read the research ↗</a><a href="#lab-ranges">View research block ↓</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="machiya/">
+          <img src="machiya/poster.png?rev=20261110a" width="1200" height="750" alt="Live Machiya Lab: three Kyoto townhouses with overlapping blue-grey tile roofs and Michi exploring the ridge." loading="lazy">
+          <p class="eyebrow">Now open · Lab 04 · <span class="jp" lang="ja">町家</span></p><h2>A house, a roof, <em>and a cat.</em></h2><p>35 live specimens, from our original game houses to new tile roofs, joinery, plaster and cloth. Assemble a townhouse, save its recipe, and let Michi wander across the rooftops.</p>
+        </a>
+        <nav class="feature-links" aria-label="Machiya resources"><a href="machiya/">Open the Machiya Lab ↗</a><a href="machiya/research.md">Read the research ↗</a><a href="#lab-machiya">View research block ↓</a></nav>
+      </article>
+      <article class="featured-lab">
+        <a class="feature-main" href="interiors/">
+          <img src="interiors/poster.png?rev=20261110a" width="1200" height="750" alt="Michi exploring a Kyoto tatami room with sliding shoji, a low tea table, and a maple courtyard." loading="lazy">
+          <p class="eyebrow">Now open · Lab 21 · <span class="jp" lang="ja">座敷</span></p><h2>A room for <em>a small visitor.</em></h2><p>Twelve live Kyoto interiors. Slide the paper screens, take a tatami apart, and let Michi hop onto the furniture.</p>
+        </a>
+        <nav class="feature-links" aria-label="Interiors resources"><a href="interiors/">Open the Interiors Lab ↗</a><a href="interiors/research.md">Read the research ↗</a><a href="#lab-interiors">View research block ↓</a></nav>
+      </article>
+    </section>
+    <section class="new-labs" id="new-labs" aria-label="The labs opened most recently"></section>
+    <section class="elsewhere" id="extras"></section>
+    <div id="tiers"></div>
+  </main>
+
+  <footer class="foot">
+    <p>Michi-Neko Labs · built with Three.js r160 · every texture is painted at load time · <a href="shared/kit.html">kit check</a></p>
+  </footer>
+
+  <script>
+    if (location.protocol === 'file:') {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div style="position:relative;z-index:100;max-width:44rem;margin:12vh auto;padding:0 24px;font:1.1rem/1.7 Georgia,serif;color:#1b261a">' +
+        '<p style="font-size:2rem;margin:0 0 .4em">This page needs a local web server.</p>' +
+        '<p>Browsers block ES modules opened straight from disk (<code>file://</code>). From the repo root run:</p>' +
+        '<pre style="background:#f4f8ef;padding:14px 16px;border-radius:12px;font-size:.95rem">python3 -m http.server 8000</pre>' +
+        '<p>then open <b>http://localhost:8000/labs/</b>.</p></div>');
+    } else {
+      const s = document.createElement('script');
+      s.type = 'module'; s.src = 'hub.js?rev=20261110a';
+      document.body.append(s);
+    }
+  </script>
+</body>
+</html>

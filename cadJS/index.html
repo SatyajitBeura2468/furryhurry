@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#11171d">
+  <title>cadJS · Michi-Neko Three.js CAD</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar panel-glass">
+      <div class="brand"><span class="brand-mark">C<span>Δ</span>D</span><small>JS / MICHI-NEKO</small></div>
+      <nav id="menu-bar" aria-label="Application menu">
+        <button data-menu="file">FILE</button><button data-menu="edit">EDIT</button><button data-menu="object">OBJECT</button>
+        <button data-menu="studio">STUDIO</button><button data-menu="view">VIEW</button><button data-menu="agent">AI AGENT</button><button data-menu="info">INFO</button>
+      </nav>
+      <div class="top-actions">
+        <button id="command-palette-btn" title="Open Command Palette (Ctrl+K)">⌘ COMMAND</button>
+        <select id="catalog-select" aria-label="Discovered objects"><option>Scanning game…</option></select>
+        <button id="refresh-catalog" title="Rescan source and assets">↻ SCAN</button>
+        <button id="clear-workspace" title="Clear all items from the CAD workspace (keeps the board) — create from scratch">✕ CLEAR</button>
+        <button id="open-agent-top" class="accent" title="Toggle AI Asset Designer Harness (A)">✦ AI COPILOT</button>
+        <button id="export-game" class="accent" title="Push the selected CAD object to the live game and save it permanently (cad-overrides.json, applied at every game boot)">⤓ EXPORT TO GAME</button>
+        <button id="mode-toggle" class="accent" title="Switch editor/game view (Tab)">GAME / TAB</button>
+      </div>
+    </header>
+
+    <div id="menu-popover" class="menu-popover hidden"></div>
+
+    <aside class="tool-rail panel-glass" aria-label="CAD tools">
+      <button class="tool active" data-tool="select" title="Select (Q)">⌁<span>SELECT</span></button>
+      <button class="tool" data-tool="translate" title="Move (W)">✣<span>MOVE</span></button>
+      <button class="tool" data-tool="rotate" title="Rotate (E)">⟳<span>ROTATE</span></button>
+      <button class="tool" data-tool="scale" title="Scale (R)">↗<span>SCALE</span></button>
+      <button class="tool" data-tool="orbit" title="Orbit camera">◉<span>ORBIT</span></button>
+      <button class="tool" data-action="agent" title="Open AI design agent (A)">✦<span>AI AGENT</span></button>
+      <div class="rail-rule"></div>
+      <button class="tool" data-action="focus" title="Frame selected (F)">⌖<span>FRAME</span></button>
+      <button class="tool" data-action="isolate" title="Isolate selected (I)">◇<span>ISOLATE</span></button>
+      <button class="tool" data-action="align-ground" title="Drop selected to ground plane (End)">⤓<span>GROUND</span></button>
+      <button class="tool" data-action="mirror-x" title="Mirror selected across X axis">⇌<span>MIRROR</span></button>
+      <button class="tool" data-action="radial-array" title="Create radial array from selected">∷<span>ARRAY</span></button>
+      <button class="tool" data-action="duplicate" title="Duplicate (Ctrl+D)">▣<span>CLONE</span></button>
+      <button class="tool" data-action="delete" title="Remove (Delete)">×<span>REMOVE</span></button>
+      <div class="rail-rule"></div>
+      <button class="tool" data-add="BoxGeometry">□<span>BOX</span></button>
+      <button class="tool" data-add="SphereGeometry">○<span>SPHERE</span></button>
+      <button class="tool" data-add="CylinderGeometry">⬡<span>CYLINDER</span></button>
+      <button class="tool" data-add="ConeGeometry">△<span>CONE</span></button>
+      <button class="tool" data-add="TorusGeometry">◎<span>TORUS</span></button>
+      <button class="tool" data-add="CapsuleGeometry">◐<span>CAPSULE</span></button>
+      <button class="tool" data-add="DirectionalLight">☼<span>LIGHT</span></button>
+      <button class="tool" data-add="PerspectiveCamera">◩<span>CAMERA</span></button>
+    </aside>
+
+    <main id="workspace">
+      <section id="editor-view" class="viewport active">
+        <canvas id="editor-canvas"></canvas>
+        <div class="viewport-toolbar panel-glass">
+          <button data-view="perspective" class="active">PERSP</button><button data-view="front">FRONT</button>
+          <button data-view="side">RIGHT</button><button data-view="top">TOP</button>
+          <button id="wire-toggle">WIREFRAME</button><button id="grid-toggle" class="active">GRID</button>
+          <button id="bounds-toggle" title="Show selection bounding box & dimensions">BOUNDS</button>
+          <button id="snap-toggle">SNAP 0.1</button>
+          <button id="turntable-toggle" title="Spin camera around target for asset inspection">TURNTABLE</button>
+          <button id="lighting-cycle" title="Cycle viewport lighting mood">LIGHT: STUDIO</button>
+        </div>
+        <div id="viewport-label"><b>ISOLATION</b><span>WORLD / LOCAL · PRESS CTRL+K FOR COMMANDS</span></div>
+        <div id="selection-box" class="selection-readout">NO SELECTION</div>
+      </section>
+      <section id="game-view" class="viewport">
+        <iframe id="game-frame" src="../" title="Michi-Neko live game environment"></iframe>
+        <div class="game-overlay panel-glass">
+          <b>LIVE ENVIRONMENT</b><span id="bridge-state">Loading game scene…</span>
+          <button id="scan-runtime">SCAN RUNTIME</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-panel panel-glass">
+      <div class="panel-tabs">
+        <button class="active" data-panel="scene">SCENE</button>
+        <button data-panel="studio">STUDIO</button>
+        <button data-panel="assets">CATALOG</button>
+      </div>
+      <section id="scene-panel" class="panel-page active">
+        <div class="filter-row"><input id="tree-filter" placeholder="FILTER OBJECTS" autocomplete="off"><button id="runtime-source" title="Toggle editor/runtime tree">EDITOR</button></div>
+        <div id="scene-tree" class="scene-tree"></div>
+      </section>
+      <section id="studio-panel" class="panel-page">
+        <div class="filter-row"><input id="studio-filter" placeholder="SEARCH PREFABS, TEXTURES, PALETTES" autocomplete="off"></div>
+        <div id="studio-list" class="studio-list"></div>
+      </section>
+      <section id="assets-panel" class="panel-page">
+        <div class="filter-row"><input id="asset-filter" placeholder="FILTER CATALOG" autocomplete="off"></div>
+        <div id="asset-list" class="asset-list"></div>
+      </section>
+
+      <div class="panel-tabs inspector-tabs"><button class="active">INSPECTOR</button></div>
+      <section id="inspector" class="inspector">
+        <div class="empty-state"><b>SELECT AN OBJECT</b><span>Click a mesh, hierarchy row, or scan the live game.</span></div>
+      </section>
+    </aside>
+
+    <aside id="agent-panel" class="agent-panel panel-glass" aria-label="AI design agent">
+      <header>
+        <div>
+          <b>AI ASSET DESIGNER HARNESS</b>
+          <small>LLAMA-SERVER · POPULAR APIS · PROCEDURAL CAD COPILOT</small>
+        </div>
+        <div class="agent-header-actions">
+          <span id="agent-conn-badge" class="conn-badge" title="Connection status">READY</span>
+          <button id="agent-close" title="Close">×</button>
+        </div>
+      </header>
+      <div class="agent-scroll">
+        <section class="agent-block">
+          <div class="agent-section-head">
+            <h3>AI PROVIDER &amp; LOCAL LLAMA-SERVER</h3>
+            <div class="mini-actions">
+              <button id="agent-probe" title="Auto-detect local llama-server (:8080), Ollama (:11434), LM Studio (:1234), or test current endpoint">⚡ AUTO-DETECT</button>
+              <button id="agent-fetch-models" title="Fetch available models from provider">↻ MODELS</button>
+            </div>
+          </div>
+          <div class="agent-grid two">
+            <label>Service
+              <select id="agent-provider">
+                <option value="local">Local / llama-server (llama.cpp)</option>
+                <option value="ollama">Local / Ollama (:11434)</option>
+                <option value="lmstudio">Local / LM Studio (:1234)</option>
+                <option value="builtin">Built-in Instant CAD Copilot (Offline)</option>
+                <option value="openai">OpenAI (GPT-5.2 / o3)</option>
+                <option value="anthropic">Anthropic (Claude 4.6)</option>
+                <option value="gemini">Google Gemini (2.5 Pro/Flash)</option>
+                <option value="openrouter">OpenRouter (Any Model)</option>
+                <option value="groq">Groq Cloud (Fast Llama/DeepSeek)</option>
+                <option value="deepseek">DeepSeek API (Chat / R1)</option>
+                <option value="xai">xAI Grok</option>
+                <option value="mistral">Mistral / Codestral</option>
+                <option value="mcp">MCP / Custom Gateway</option>
+              </select>
+            </label>
+            <label>Model
+              <input id="agent-model" list="agent-model-list" placeholder="e.g. qwen2.5-coder-14b">
+              <datalist id="agent-model-list"></datalist>
+            </label>
+          </div>
+          <div class="agent-grid two">
+            <label>Base URL<input id="agent-base-url" spellcheck="false"></label>
+            <label>API key<input id="agent-api-key" type="password" autocomplete="off" placeholder="Optional for local servers"></label>
+          </div>
+          <div id="agent-discovered-bar" class="discovered-bar hidden"></div>
+          <div class="agent-grid four">
+            <label>Temperature<input id="agent-temperature" type="number" min="0" max="2" step="0.05"></label>
+            <label>Top P<input id="agent-top-p" type="number" min="0.01" max="1" step="0.05"></label>
+            <label>Max tokens<input id="agent-max-tokens" type="number" min="128" max="32000" step="128"></label>
+            <label>Reasoning<select id="agent-reasoning"><option>none</option><option>low</option><option selected>medium</option><option>high</option></select></label>
+          </div>
+          <div class="agent-grid three">
+            <label>Execution<select id="agent-autonomy"><option value="plan">Plan only</option><option value="confirm" selected>Confirm before run</option><option value="auto">Auto-run valid plans</option></select></label>
+            <label>Context<select id="agent-context"><option value="selection">Selection + nearby scene</option><option value="character">Whole selected character/group</option><option value="workspace">Whole workspace</option></select></label>
+            <label title="If local llama-server is offline, automatically generate a plan with the Built-in CAD Copilot">Offline Fallback<select id="agent-fallback"><option value="true" selected>Smart Copilot Fallback</option><option value="false">Strict Provider Only</option></select></label>
+          </div>
+        </section>
+        <section class="agent-block">
+          <div class="agent-section-head">
+            <h3>VISION REFERENCES &amp; VIEWPORT SNAPSHOT</h3>
+            <div class="mini-actions">
+              <button id="agent-snap-viewport" title="Capture current 3D CAD viewport as a reference image for Vision models">📷 SNAP VIEWPORT</button>
+            </div>
+          </div>
+          <div id="agent-references" class="reference-strip"><span>Drop/upload PNG/JPEG/WebP or click SNAP VIEWPORT.</span></div>
+          <div class="button-grid"><button id="agent-upload">UPLOAD IMAGES</button><button id="agent-clear-images">CLEAR</button></div>
+        </section>
+        <section class="agent-block grow">
+          <div class="agent-section-head">
+            <h3>ASSET DESIGN PROMPT &amp; QUICK RECIPES</h3>
+            <div class="mini-actions">
+              <button id="agent-clear-chat" title="Clear multi-turn conversation memory">CLEAR MEMORY (0)</button>
+            </div>
+          </div>
+          <div id="agent-recipes" class="recipe-chips">
+            <button type="button" data-recipe="Build a vermilion Kyoto Torii gate on the ground and frame it">⛩ Torii Gate</button>
+            <button type="button" data-recipe="Create a mossy stone lantern (Ishi-Doro) with warm glowing firebox">🏮 Stone Lantern</button>
+            <button type="button" data-recipe="Build a 3-tier wooden Kyoto pagoda tower">🏯 3-Tier Pagoda</button>
+            <button type="button" data-recipe="Create a Sakura cherry blossom tree with pink canopy clouds">🌸 Sakura Tree</button>
+            <button type="button" data-recipe="Restyle the cat with a rounder head, larger expressive eyes, polite sitting pose, and calico fur patches texture">🐱 Calico Cat Restyle</button>
+            <button type="button" data-recipe="Apply 256px painterly mossy Kyoto stone texture to the selected asset and snap it to the ground">🎨 Mossy Stone Texture</button>
+            <button type="button" data-recipe="Arrange a radial circle of 6 clones around the center with radius 2.5">∷ Radial Circle ×6</button>
+            <button type="button" data-recipe="Create a sculpted pine bonsai in a celadon ceramic tray">🪴 Pine Bonsai</button>
+          </div>
+          <textarea id="agent-prompt" placeholder="Describe what to build, sculpt, texture, pose, or kitbash (Ctrl+Enter to generate)…"></textarea>
+          <div class="agent-actions"><button id="agent-send" class="primary">✦ GENERATE PLAN</button><button id="agent-instant" title="Run immediately using Built-in Instant CAD Copilot">⚡ INSTANT COPILOT</button><button id="agent-stop">STOP</button></div>
+          <div id="agent-state" class="agent-state">Ready. Model output is validated before any scene change.</div>
+        </section>
+        <section class="agent-block">
+          <h3>PLAN PREVIEW</h3>
+          <div id="agent-reasoning-box" class="agent-reasoning hidden"></div>
+          <div id="agent-plan" class="agent-plan"><span>No plan generated.</span></div>
+          <div class="agent-actions"><button id="agent-run" class="primary" disabled>▶ RUN PLAN</button><button id="agent-undo">↶ UNDO LAST</button><button id="agent-export-plan">⤓ EXPORT</button></div>
+        </section>
+        <section class="agent-block"><h3>ACTIVITY</h3><div id="agent-log" class="agent-log"></div></section>
+      </div>
+    </aside>
+
+    <div id="command-palette" class="command-palette hidden" role="dialog" aria-label="Command palette">
+      <div class="command-card panel-glass">
+        <div class="command-search-row">
+          <span>⌘</span>
+          <input id="command-input" placeholder="Type a command, Kyoto prefab, texture, palette, or game asset… (Esc to close)" autocomplete="off">
+        </div>
+        <div id="command-list" class="command-list"></div>
+      </div>
+    </div>
+
+    <footer class="statusbar panel-glass">
+      <span id="status-message">READY</span><span id="object-stats">0 OBJECTS</span><span id="render-stats">0 FPS</span>
+      <span class="status-spacer"></span><span>X RED</span><span>Y GREEN</span><span>Z BLUE</span>
+    </footer>
+
+    <div id="switch-guard" class="switch-guard hidden">
+      <div class="switch-card panel-glass">
+        <b>SWITCH ITEMS?</b>
+        <span id="switch-guard-message">The CAD workspace has unsaved changes. Switching clears the board.</span>
+        <div class="switch-actions">
+          <button data-choice="save">SAVE & SWITCH</button>
+          <button data-choice="discard">DISCARD CHANGES</button>
+          <button data-choice="cancel">CANCEL</button>
+        </div>
+        <small>Save publishes linked items to the game; unlinked work downloads a project file.</small>
+      </div>
+    </div>
+  </div>
+  <input id="file-input" type="file" accept=".json,.glb,.gltf,.obj,.fbx,.stl" hidden>
+  <input id="texture-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <input id="agent-image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
